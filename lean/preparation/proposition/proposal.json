@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Consider an open spin chain of length $L\\ge 2$ with local space $V=\\mathbb C^D$.",
+      "id": "space",
+      "lean_fragment": "noncomputable def OpenCircuit.oneOp {Sites Local : Type*} [DecidableEq Sites] [Fintype Local]\n    (i : Sites) (B : Matrix Local Local ℂ) : Module.End ℂ ((Sites → Local) → ℂ) where\n  toFun f x := ∑ p, B (x i) p * f (Function.update x i p)\n  map_add' f g := by funext x; simp [mul_add, Finset.sum_add_distrib]\n  map_smul' c f := by funext x; simp [Finset.mul_sum, mul_left_comm, mul_assoc]\n\nnoncomputable def OpenCircuit.twoOp {Sites Local : Type*} [DecidableEq Sites] [Fintype Local]\n    (i j : Sites) (R : Matrix (Local × Local) (Local × Local) ℂ) :\n    Module.End ℂ ((Sites → Local) → ℂ) where\n  toFun f x := ∑ p, R (x i, x j) p * f (Function.update (Function.update x i p.1) j p.2)\n  map_add' f g := by funext x; simp [mul_add, Finset.sum_add_distrib]\n  map_smul' c f := by funext x; simp [Finset.mul_sum, mul_left_comm, mul_assoc]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $P$ swap the two factors of $V\\otimes V$ and write $\\check R(u,v)=P R(u,v)$. Fix $\\kappa\\in\\mathbb C$. On bond $(i,i+1)$ use the bulk gate $U_{i,i+1}=\\check R_{i,i+1}(\\kappa,-\\kappa)$. Use $K^R_1(\\kappa)$ at site $1$ and $\\widetilde K^L_L(\\kappa)=\\operatorname{tr}_a(K^L_a(\\kappa)\\check R_{La}(\\kappa,-\\kappa))$ at site $L$.",
+      "id": "gates",
+      "lean_fragment": "noncomputable def OpenCircuit.gate (N D : ℕ)\n    (R : ℂ → ℂ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)\n    (KR KL : ℂ → Matrix (Fin D) (Fin D) ℂ) (κ : ℂ) :\n    ℕ → Module.End ℂ ((Fin (N + 1) → Fin D) → ℂ)\n  | 0 => OpenCircuit.oneOp 0 (KR κ)\n  | i + 1 => if i = N then OpenCircuit.leftGate (KL κ) (Fin.last N) (R κ (-κ))\n    else OpenCircuit.twoOp (Fin.ofNat (N + 1) i) (Fin.ofNat (N + 1) (i + 1))\n      (OpenCircuit.checkedR (R κ (-κ)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $M_\\pi$ for the product in any ordering $\\pi$ of these $L+1$ labelled gates, each occurring once per period. The rightmost factor acts first.",
+      "id": "ordering",
+      "lean_fragment": "noncomputable def OpenCircuit.circuitProduct (N D : ℕ)\n    (R : ℂ → ℂ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)\n    (KR KL : ℂ → Matrix (Fin D) (Fin D) ℂ) (κ : ℂ) (π : Equiv.Perm (Fin (N + 2))) :\n    Module.End ℂ ((Fin (N + 1) → Fin D) → ℂ) :=\n  (List.ofFn fun i => OpenCircuit.gate N D R KR KL κ (π i).val).prod",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a fixed list of site inhomogeneities $\\theta=(\\theta_1,\\ldots,\\theta_L)$, set\n$$\nt(u;\\theta)=\\operatorname{tr}_a\\!\\left[\n K_a^L(u)R_{aL}(u,\\theta_L)\\cdots R_{a1}(u,\\theta_1)\n K_a^R(u)R_{1a}(\\theta_1,-u)\\cdots R_{La}(\\theta_L,-u)\n\\right].\n$$",
+      "id": "transfer",
+      "lean_fragment": "noncomputable def OpenCircuit.transfer (N D : ℕ)\n    (R : ℂ → ℂ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)\n    (KR KL : ℂ → Matrix (Fin D) (Fin D) ℂ) (u : ℂ) (θ : Fin (N + 1) → ℂ) :\n    Module.End ℂ ((Fin (N + 1) → Fin D) → ℂ) :=\n  OpenCircuit.partialTrace (OpenCircuit.oneOp none (KL u) *\n    (((List.range (N + 1)).reverse.map fun i =>\n      OpenCircuit.twoOp none (some (Fin.ofNat (N + 1) i)) (R u (θ (Fin.ofNat (N + 1) i)))).prod) *\n    OpenCircuit.oneOp none (KR u) *\n    ((List.range (N + 1)).map fun i =>\n      OpenCircuit.twoOp (some (Fin.ofNat (N + 1) i)) none (R (θ (Fin.ofNat (N + 1) i)) (-u))).prod)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The $R$-matrix is a complex two-parameter family of operators on $V\\otimes V$, and $K^R,K^L$ are complex one-parameter families on $V$. Assume $R(u,u)=g(u)P$ for all $u\\in\\mathbb C$, with $g(\\kappa)$ and $g(-\\kappa)$ nonzero so that the normalization in Eq. (54) is defined. The trace is over one auxiliary copy of $V$.",
+      "id": "regularity",
+      "lean_fragment": "  ∀ (N D : ℕ) (R : ℂ → ℂ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)\n    (KR KL : ℂ → Matrix (Fin D) (Fin D) ℂ) (g : ℂ → ℂ) (κ : ℂ), 1 ≤ N →\n    (∀ u, R u u = g u • (Equiv.prodComm _ _).toPEquiv.toMatrix) →\n    g κ ≠ 0 → g (-κ) ≠ 0 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that for every $\\pi$ there are $\\theta_i\\in\\{\\kappa,-\\kappa\\}$ for all $i$ and a scalar $c\\in\\mathbb C\\setminus\\{0\\}$ such that $M_\\pi=c\\,t(\\kappa;\\theta)$.",
+      "id": "realization",
+      "lean_fragment": "    ∀ π : Equiv.Perm (Fin (N + 2)), ∃ θ : Fin (N + 1) → ℂ, ∃ c : ℂ,\n      (∀ i, θ i = κ ∨ θ i = -κ) ∧ c ≠ 0 ∧\n      OpenCircuit.circuitProduct N D R KR KL κ π = c • OpenCircuit.transfer N D R KR KL κ θ ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $[t(u;\\theta),t(v;\\theta)]=0$ for every $u,v\\in\\mathbb C$ at this same $\\theta$, show that $[M_\\pi,t(u;\\theta)]=0$ for every $u\\in\\mathbb C$.",
+      "id": "commutation",
+      "lean_fragment": "      ((∀ u v, Commute (OpenCircuit.transfer N D R KR KL u θ)\n          (OpenCircuit.transfer N D R KR KL v θ)) →\n        ∀ u, Commute (OpenCircuit.circuitProduct N D R KR KL κ π)\n          (OpenCircuit.transfer N D R KR KL u θ))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-87269334f1f90c3a90bac58f2e4f13d5ca5c6db4",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition asks for a realization for each labelled ordering over L ≥ 2. It also asks for commutation with every spectral member at the same site assignment under the model property in Eq. (12).",
+      "credit": "Miguel García Fernández, Chiara Paletta and Ana L. Retore state the conjecture in arXiv:2607.02093v1, §3.1.2 and §5. Their Theorems 1 and 2 and the inverse procedure give the source constructions. TrureTuring issue #13232 and its dossier give the formal statement and record a downstream Lean proof.",
+      "motivation": "A signed double-row transfer realization links the physical ordering of one gate per bond and both boundary gates to a commuting transfer family in the regular open-chain models of the paper.",
+      "statement": "Consider an open spin chain of length $L\\ge 2$ with local space $V=\\mathbb C^D$. Let $P$ swap the two factors of $V\\otimes V$ and write $\\check R(u,v)=P R(u,v)$. Fix $\\kappa\\in\\mathbb C$. On bond $(i,i+1)$ use the bulk gate $U_{i,i+1}=\\check R_{i,i+1}(\\kappa,-\\kappa)$. Use $K^R_1(\\kappa)$ at site $1$ and $\\widetilde K^L_L(\\kappa)=\\operatorname{tr}_a(K^L_a(\\kappa)\\check R_{La}(\\kappa,-\\kappa))$ at site $L$. Write $M_\\pi$ for the product in any ordering $\\pi$ of these $L+1$ labelled gates, each occurring once per period. The rightmost factor acts first.\n\nFor a fixed list of site inhomogeneities $\\theta=(\\theta_1,\\ldots,\\theta_L)$, set\n$$\nt(u;\\theta)=\\operatorname{tr}_a\\!\\left[\n K_a^L(u)R_{aL}(u,\\theta_L)\\cdots R_{a1}(u,\\theta_1)\n K_a^R(u)R_{1a}(\\theta_1,-u)\\cdots R_{La}(\\theta_L,-u)\n\\right].\n$$\nShow that for every $\\pi$ there are $\\theta_i\\in\\{\\kappa,-\\kappa\\}$ for all $i$ and a scalar $c\\in\\mathbb C\\setminus\\{0\\}$ such that $M_\\pi=c\\,t(\\kappa;\\theta)$. If $[t(u;\\theta),t(v;\\theta)]=0$ for every $u,v\\in\\mathbb C$ at this same $\\theta$, show that $[M_\\pi,t(u;\\theta)]=0$ for every $u\\in\\mathbb C$. This is integrability in the sense of §2.2.1.",
+      "title": "García Fernández–Paletta–Retore’s integrability conjecture for every open-boundary gate ordering"
+    },
+    "zh": {
+      "contribution": "冻结命题要求链长至少为二的每种有标号门序都有一组非均匀参数和一个非零比例因子。若同一参数列满足式 (12)，则要求演化算符与每个谱参数对应的转移矩阵交换。",
+      "credit": "Miguel García Fernández、Chiara Paletta 和 Ana L. Retore 在 arXiv:2607.02093v1 第 3.1.2 节和第 5 节提出猜想。原文定理 1、2 及逆构造给出原始算法。TrureTuring #13232 和题档给出形式化命题并记录后续 Lean 证明。",
+      "motivation": "在原文的正则开边界模型中，用两种非均匀参数的双行转移矩阵实现任意门序，可以将每条键施加一次体门及两个端点门的线路与交换转移矩阵族联系起来。",
+      "statement": "考虑长度 $L\\ge 2$、局部空间为 $V=\\mathbb C^D$ 的开边界自旋链。设 $P$ 交换 $V\\otimes V$ 的两个因子，记 $\\check R(u,v)=P R(u,v)$。固定 $\\kappa\\in\\mathbb C$。在键 $(i,i+1)$ 上取体门 $U_{i,i+1}=\\check R_{i,i+1}(\\kappa,-\\kappa)$。在第 $1$ 站点取边界门 $K^R_1(\\kappa)$，在第 $L$ 站点取 $\\widetilde K^L_L(\\kappa)=\\operatorname{tr}_a(K^L_a(\\kappa)\\check R_{La}(\\kappa,-\\kappa))$。每周期将这 $L+1$ 个有标号的门各施加一次。记任意排列 $\\pi$ 对应的乘积为 $M_\\pi$，最右因子最先作用。\n\n给定各站点的非均匀参数 $\\theta=(\\theta_1,\\ldots,\\theta_L)$，定义\n$$\nt(u;\\theta)=\\operatorname{tr}_a\\!\\left[\n K_a^L(u)R_{aL}(u,\\theta_L)\\cdots R_{a1}(u,\\theta_1)\n K_a^R(u)R_{1a}(\\theta_1,-u)\\cdots R_{La}(\\theta_L,-u)\n\\right].\n$$\n证明对每个 $\\pi$，存在满足 $\\theta_i\\in\\{\\kappa,-\\kappa\\}$ 的参数列和非零复数 $c$，使 $M_\\pi=c\\,t(\\kappa;\\theta)$。若针对这一组 $\\theta$，任意 $u,v\\in\\mathbb C$ 均满足 $[t(u;\\theta),t(v;\\theta)]=0$，则证明任意 $u\\in\\mathbb C$ 均满足 $[M_\\pi,t(u;\\theta)]=0$，即满足原文 §2.2.1 的可积性定义。",
+      "title": "García Fernández–Paletta–Retore 的开边界量子线路任意门序可积性猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-113705-F233-OpenBoundaryGateOrderingIntegrability",
+  "review_scope": {
+    "boundary_cases": "The minimum included length is two sites. D = 0 consistently extends the formulation to zero endomorphism spaces. At κ = 0 the signed choices coincide, and both signs at the last site are permitted.",
+    "correspondence": {
+      "conclusion": "Every gate permutation has a signed transfer realization with a nonzero complex scalar. The evolution then commutes with the transfer family whenever that family commutes at the chosen θ.",
+      "correspondence": "N + 1 is the physical length. Equiv.Perm on N + 2 labels assigns one occurrence to each nearest-neighbor gate and each boundary gate. The explicit auxiliary trace and opposite monodromy orders agree with the source equations.",
+      "definitions": "The local embeddings are on ordered coordinate tensor bases. The gate definitions use Eq. (27) and the auxiliary partial trace of Eqs. (9)–(11). The product is taken in operator order.",
+      "hypotheses": "The target requires diagonal regularity and nonzero g at both signs of κ. Eq. (12) is the model assumption for the final conditional clause at the same θ.",
+      "reviewer": "site-review-twDZz_tyU4LZtaW9yeShWsAqBFg6zNioWYO5mgdOD_k",
+      "scope": "The target formalizes the open-chain two-inhomogeneity question for L ≥ 2. The paper’s regular Yang–Baxter models supply Eq. (12). Minimum depth and the periodic-chain analogue are independent questions.",
+      "source_statement": "The open-boundary conjecture is stated in the opening paragraph of §3.1.2, p. 15, and restated in §5, p. 44, and Appendix C, p. 50, of arXiv:2607.02093v1."
+    },
+    "dependencies": "The frozen target imports only Mathlib. The paper supplies the model transfer property as Eq. (12), which the frozen proposition takes as an antecedent. Any proof submission using a TrureTuring theorem is checked by topic-repository CI.",
+    "domains": "Finite tensor powers of the local complex space with L ≥ 2, complex spectral parameters and scalar normalizations, and finite permutations of the gate labels.",
+    "nonvacuity": "For positive D, R = P, g = 1 and identity reflections provide explicit regular families with a nonzero constant transfer family. The target also quantifies over nontrivial gate matrices and all their orderings.",
+    "preparer": "site-publication-87269334f1f90c3a90bac58f2e4f13d5ca5c6db4",
+    "reviewer": "site-review-twDZz_tyU4LZtaW9yeShWsAqBFg6zNioWYO5mgdOD_k",
+    "source_sha256": "2908700eb04113f834ce05f0a5f99420734f4116a6dc3450fec67f021eee920f",
+    "target_digest": "a9623356468d601245acb7cae1e505ff2cf80976a7e273ef02aeac48e5e55a2a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Miguel García Fernández",
+      "Chiara Paletta",
+      "Ana L. Retore"
+    ],
+    "locator": "arXiv:2607.02093v1, §3.1.2, opening paragraph, printed and PDF p. 15. Restatements in §5, p. 44, and Appendix C, p. 50. Eqs. (9)–(12), (27)–(28) and (54) fix the transfer matrix, the model property, the gates and the normalization.",
+    "path": "README.md",
+    "prior_credit": "García Fernández, Paletta and Retore derive the signed transfer-matrix circuit formulas in Theorems 1 and 2 and give an inverse procedure in §3.1.2. TrureTuring’s OpenIntegrableCircuitIntegrability.result proves the universal realization and its commutation consequence using the model property of Eq. (12).",
+    "revision": "87269334f1f90c3a90bac58f2e4f13d5ca5c6db4",
+    "sha256": "2908700eb04113f834ce05f0a5f99420734f4116a6dc3450fec67f021eee920f"
+  },
+  "source_digest": "2908700eb04113f834ce05f0a5f99420734f4116a6dc3450fec67f021eee920f",
+  "sources": {
+    "README.md": {
+      "sha256": "2908700eb04113f834ce05f0a5f99420734f4116a6dc3450fec67f021eee920f"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Complex.Basic\nimport Mathlib.Data.Matrix.PEquiv\nimport Mathlib.LinearAlgebra.Matrix.ToLin\n\n/-!\nThe operator definitions follow TrureTuring's OpenIntegrableCircuitIntegrability\nmodule (Apache-2.0). The auxiliary site is `none`, and physical site `i + 1`\nof the paper is `some i` in an operator with an auxiliary factor.\n-/\n\nopen scoped BigOperators\n\nnoncomputable def OpenCircuit.oneOp {Sites Local : Type*} [DecidableEq Sites] [Fintype Local]\n    (i : Sites) (B : Matrix Local Local ℂ) : Module.End ℂ ((Sites → Local) → ℂ) where\n  toFun f x := ∑ p, B (x i) p * f (Function.update x i p)\n  map_add' f g := by funext x; simp [mul_add, Finset.sum_add_distrib]\n  map_smul' c f := by funext x; simp [Finset.mul_sum, mul_left_comm, mul_assoc]\n\nnoncomputable def OpenCircuit.twoOp {Sites Local : Type*} [DecidableEq Sites] [Fintype Local]\n    (i j : Sites) (R : Matrix (Local × Local) (Local × Local) ℂ) :\n    Module.End ℂ ((Sites → Local) → ℂ) where\n  toFun f x := ∑ p, R (x i, x j) p * f (Function.update (Function.update x i p.1) j p.2)\n  map_add' f g := by funext x; simp [mul_add, Finset.sum_add_distrib]\n  map_smul' c f := by funext x; simp [Finset.mul_sum, mul_left_comm, mul_assoc]\n\nnoncomputable def OpenCircuit.checkedR {Local : Type*} [Fintype Local] [DecidableEq Local]\n    (R : Matrix (Local × Local) (Local × Local) ℂ) : Matrix (Local × Local) (Local × Local) ℂ :=\n  (Equiv.prodComm _ _).toPEquiv.toMatrix * R\n\nnoncomputable def OpenCircuit.partialTraceLeft {A B : Type*} [Fintype A]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix B B ℂ :=\n  fun b d => ∑ a, joint (a, b) (a, d)\n\n/-- Trace over the auxiliary factor without normalization. -/\nnoncomputable def OpenCircuit.partialTrace {Sites Local : Type*} [Fintype Sites] [DecidableEq Sites]\n    [Fintype Local] [DecidableEq Local] (F : Module.End ℂ ((Option Sites → Local) → ℂ)) :\n    Module.End ℂ ((Sites → Local) → ℂ) :=\n  (LinearMap.toMatrixAlgEquiv' (R := ℂ)).symm\n    (OpenCircuit.partialTraceLeft\n      (Matrix.reindex (Equiv.piOptionEquivProd (β := fun _ : Option Sites => Local))\n        (Equiv.piOptionEquivProd (β := fun _ : Option Sites => Local))\n        (LinearMap.toMatrixAlgEquiv' (R := ℂ) F)))\n\nnoncomputable def OpenCircuit.leftGate {Sites Local : Type*} [Fintype Sites] [DecidableEq Sites]\n    [Fintype Local] [DecidableEq Local] (KL : Matrix Local Local ℂ) (p : Sites)\n    (C : Matrix (Local × Local) (Local × Local) ℂ) : Module.End ℂ ((Sites → Local) → ℂ) :=\n  OpenCircuit.partialTrace\n    (OpenCircuit.oneOp none KL * OpenCircuit.twoOp (some p) none (OpenCircuit.checkedR C))\n\n/-- The explicit double-row transfer matrix on `N + 1` physical sites. -/\nnoncomputable def OpenCircuit.transfer (N D : ℕ)\n    (R : ℂ → ℂ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)\n    (KR KL : ℂ → Matrix (Fin D) (Fin D) ℂ) (u : ℂ) (θ : Fin (N + 1) → ℂ) :\n    Module.End ℂ ((Fin (N + 1) → Fin D) → ℂ) :=\n  OpenCircuit.partialTrace (OpenCircuit.oneOp none (KL u) *\n    (((List.range (N + 1)).reverse.map fun i =>\n      OpenCircuit.twoOp none (some (Fin.ofNat (N + 1) i)) (R u (θ (Fin.ofNat (N + 1) i)))).prod) *\n    OpenCircuit.oneOp none (KR u) *\n    ((List.range (N + 1)).map fun i =>\n      OpenCircuit.twoOp (some (Fin.ofNat (N + 1) i)) none (R (θ (Fin.ofNat (N + 1) i)) (-u))).prod)\n\n/-- Labels `0` and `N + 1` denote the right and left reflection gates. -/\nnoncomputable def OpenCircuit.gate (N D : ℕ)\n    (R : ℂ → ℂ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)\n    (KR KL : ℂ → Matrix (Fin D) (Fin D) ℂ) (κ : ℂ) :\n    ℕ → Module.End ℂ ((Fin (N + 1) → Fin D) → ℂ)\n  | 0 => OpenCircuit.oneOp 0 (KR κ)\n  | i + 1 => if i = N then OpenCircuit.leftGate (KL κ) (Fin.last N) (R κ (-κ))\n    else OpenCircuit.twoOp (Fin.ofNat (N + 1) i) (Fin.ofNat (N + 1) (i + 1))\n      (OpenCircuit.checkedR (R κ (-κ)))\n\n/-- Multiplication is in operator order, so the rightmost factor acts first. -/\nnoncomputable def OpenCircuit.circuitProduct (N D : ℕ)\n    (R : ℂ → ℂ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)\n    (KR KL : ℂ → Matrix (Fin D) (Fin D) ℂ) (κ : ℂ) (π : Equiv.Perm (Fin (N + 2))) :\n    Module.End ℂ ((Fin (N + 1) → Fin D) → ℂ) :=\n  (List.ofFn fun i => OpenCircuit.gate N D R KR KL κ (π i).val).prod\n\n/-- García Fernández–Paletta–Retore, arXiv:2607.02093v1, §3.1.2, with the\npairwise transfer commutation of Eq. (12) used as the integrable-model property. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (N D : ℕ) (R : ℂ → ℂ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)\n    (KR KL : ℂ → Matrix (Fin D) (Fin D) ℂ) (g : ℂ → ℂ) (κ : ℂ), 1 ≤ N →\n    (∀ u, R u u = g u • (Equiv.prodComm _ _).toPEquiv.toMatrix) →\n    g κ ≠ 0 → g (-κ) ≠ 0 →\n    ∀ π : Equiv.Perm (Fin (N + 2)), ∃ θ : Fin (N + 1) → ℂ, ∃ c : ℂ,\n      (∀ i, θ i = κ ∨ θ i = -κ) ∧ c ≠ 0 ∧\n      OpenCircuit.circuitProduct N D R KR KL κ π = c • OpenCircuit.transfer N D R KR KL κ θ ∧\n      ((∀ u v, Commute (OpenCircuit.transfer N D R KR KL u θ)\n          (OpenCircuit.transfer N D R KR KL v θ)) →\n        ∀ u, Commute (OpenCircuit.circuitProduct N D R KR KL κ π)\n          (OpenCircuit.transfer N D R KR KL u θ))\n",
+    "state": "preparing",
+    "target_digest": "a9623356468d601245acb7cae1e505ff2cf80976a7e273ef02aeac48e5e55a2a"
+  },
+  "target_id": "proposition"
+}
