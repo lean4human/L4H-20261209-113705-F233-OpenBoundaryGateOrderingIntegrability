@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "N = 1 is the two-site case with one bulk bond. The physical Hilbert-space case has D ≥ 1, and the target includes the degenerate zero vector space at D = 0.",
+      "clause": "space",
+      "conclusion": "These embeddings place each local matrix at precisely its specified physical sites and act as the identity on the other tensor factors.",
+      "definitions": "Fin (N + 1) → Fin D indexes the tensor-product basis of the physical chain. The oneOp and twoOp sums act on the selected slots by matrix row against the input coefficients.",
+      "dependencies": "The tensor-basis description uses finite function spaces and complex linear maps from Mathlib. The lower length bound occurs in the proposition at lines 82–83.",
+      "hypotheses": "Finite site and local indexing make the coordinate sums meaningful. Every use of the two-site embedding has distinct sites.",
+      "nonvacuity": "For N = 1 and D = 2 the physical space has dimension four, so the operator equations concern ordinary nontrivial matrices.",
+      "quantifiers": "The ambient complex endomorphisms are formed for every N and D, with physical length L = N + 1 and the condition 1 ≤ N.",
+      "scope_and_credit": "The paper uses V = ℂ^D and its finite tensor powers in §2.1.1. The frozen statement fixes L ≥ 2 and explicitly documents the extension to D = 0.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a two-site chain, the labels are 0, 1 and 2. Fin.ofNat maps every index used by the bulk branch to its indicated site since i < N for an included bulk label.",
+      "clause": "gates",
+      "conclusion": "Unfolding checkedR and leftGate in lines 26–28 and 44–48 gives the three gates in the manuscript with checkedR equal to the swap matrix times R.",
+      "definitions": "Label 0 applies KR at site 1. Labels 1 through N apply checkedR to consecutive sites. Label N + 1 is leftGate at Fin.last N, using the partial trace of KL on the auxiliary slot times the checked bulk matrix.",
+      "dependencies": "Eq. (27) gives the terminal factor with KL on the right. Its placement on the left in Lean follows from cyclicity for an operator acting only in the auxiliary factor.",
+      "hypotheses": "All matrix entries are complex. The gate definitions require finite local size and use the same R(κ,−κ) on every bond and at the effective left endpoint.",
+      "nonvacuity": "R = P and identity reflections supply valid gates with g = 1. For D = 2 the effective terminal gate in this example is twice the identity.",
+      "quantifiers": "For each fixed spectral parameter κ and matrix families R, KR and KL, there is one gate for each bulk bond and one at each endpoint.",
+      "scope_and_credit": "The bulk and endpoint gates agree with García Fernández, Paletta and Retore, §2.2.2, Eq. (27), with the terminal index generalized to L as in Theorems 1–2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 1 it includes all six orders of the three labels, including both possible orders of the bulk gate relative to either boundary.",
+      "clause": "ordering",
+      "conclusion": "The product represents exactly one period of the source open chain with a gate on each nearest-neighbor bond and at both boundaries.",
+      "definitions": "List.ofFn walks the permutation entries in increasing position order. Its product composes endomorphisms so the last entry acts first on states.",
+      "dependencies": "Eq. (27) identifies the gate set, and the procedure in §3.1.2, steps 1–3, reads the order and uses commutation of disjoint gates.",
+      "hypotheses": "Each entry of the permutation is one of the N + 2 valid labels. Every label occurs once by bijectivity, even when two operators happen to coincide.",
+      "nonvacuity": "The labels encode actual order choices when adjacent gates fail to commute. For D = 2, one can choose R(κ,−κ) so its checked matrix acts on the first site by a Pauli matrix that fails to commute with the first endpoint gate.",
+      "quantifiers": "The outer universal permutation quantifier ranges over Equiv.Perm (Fin (N + 2)), so the choice of signed inhomogeneities can depend on every gate ordering.",
+      "scope_and_credit": "This is the inverse direction from arbitrary ordered circuits to a transfer realization in §3.1.2. Theorems 1 and 2 supply the forward construction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At L = 2 each row contains two factors with opposite site order. The traced auxiliary factor has dimension D, with an empty trace sum when D = 0.",
+      "clause": "transfer",
+      "conclusion": "With none as the auxiliary index, matrix reindexing and partialTraceLeft sum over the diagonal auxiliary entries and give the double-row transfer matrix of Eqs. (9)–(11).",
+      "definitions": "The reversed list builds R_aL through R_a1 with arguments (u,θ_i). The increasing list builds R_1a through R_La with arguments (θ_i,−u). The two K factors and auxiliary trace are at the stated positions.",
+      "dependencies": "The trace definition is in lines 30–42. The paper uses unitarity for the alternative inverse description in Eq. (11), and the Lean definition uses the displayed product directly.",
+      "hypotheses": "The formula uses the explicit second monodromy product of Eq. (11). Its construction as a product of matrices is defined for all the target matrix families.",
+      "nonvacuity": "For R(u,v) = P, KR = KL = I and D > 0, the two rows cancel pairwise and the auxiliary trace gives D times the physical identity.",
+      "quantifiers": "For every complex u and each assignment θ to the N + 1 ordered physical sites, transfer denotes an operator on the same physical space.",
+      "scope_and_credit": "The double-row operator comes from §2.1.1, Eqs. (9)–(11). The reflection-algebra setting supplies its commuting-family property in Eq. (12).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If κ = 0, the two nonzero scalar assumptions coincide and both possible values of each θ_i coincide. The disjunction and normalization still make sense.",
+      "clause": "regularity",
+      "conclusion": "These assumptions suffice for the identity for every permutation. The inverse of the normalization factor is meaningful because each diagonal replacement contributes one nonzero scalar.",
+      "definitions": "The matrix of Equiv.prodComm exchanges the two local indices, so g u • toMatrix is the diagonal regularity matrix g(u)P.",
+      "dependencies": "The paper uses regularity between Eqs. (22) and (23), and its Eq. (54) divides by powers of g(κ) and g(−κ).",
+      "hypotheses": "The target assumes 1 ≤ N, diagonal regularity and the two nonzero scalar values g(κ) and g(−κ). The scalar conditions apply before any gate order is selected.",
+      "nonvacuity": "The constant family R(u,v) = P with g(u) = 1 and identity reflections satisfies all the stated identity assumptions in every positive dimension.",
+      "quantifiers": "The target ranges over all N, D, both matrix families, the scalar function g and κ. The diagonal identity is universally quantified over complex u.",
+      "scope_and_credit": "The paper uses regular R-matrices in the Yang–Baxter setting. The frozen identity states the algebraic realization under regularity alone with the two normalization conditions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both possible signs at the last physical site are admitted, corresponding to the two terminal cases of Theorems 1 and 2. The witnesses can use all plus or all minus.",
+      "clause": "realization",
+      "conclusion": "The equation is oriented from Mπ to a scalar multiple of t(κ;θ). Eq. (54) gives the reciprocal of the product of regularity factors as the expected scalar.",
+      "definitions": "The circuitProduct and transfer terms act on the same finite tensor product, and c • transfer multiplies the linear map by the complex scalar.",
+      "dependencies": "The source forward formulas are Eqs. (42) and (53). Section 3.1.2 uses commutations to move a circuit to one of those forms, supplying the inverse problem formalized here.",
+      "hypotheses": "The identity uses the regularity, nonzero scalar and length assumptions from lines 82–85. It precedes the condition on transfer commutation.",
+      "nonvacuity": "The existential c ≠ 0 excludes a scalar-zero shortcut. Choosing nonzero bulk and boundary matrices gives instances in which the equation is an equality of nonzero operators.",
+      "quantifiers": "For each permitted π, the site assignment θ and the nonzero complex scalar c are existential witnesses. The sign disjunction holds at every site.",
+      "scope_and_credit": "The original authors state the integrability conjecture and give an inverse procedure. The TrureTuring dossier credits its result with proving the uniform algebraic realization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The same θ occurs in the realization, the premise and the conclusion. The specialization covers u = κ and all other spectral parameters.",
+      "clause": "commutation",
+      "conclusion": "Specialize the antecedent to κ and u, then use Mπ = c t(κ;θ) and compatibility of scalar multiplication with composition to obtain Eq. (28).",
+      "definitions": "Mathlib Commute is equality of the two product orders, equivalent to zero additive commutator in the endomorphism algebra.",
+      "dependencies": "Eq. (12) states the commuting-family property, §2.2.1 identifies circuit integrability through commutation, and Eq. (28) applies that definition.",
+      "hypotheses": "The antecedent explicitly assumes Eq. (12) for the chosen θ. In the paper the reflection-algebra model provides this property of the double-row transfer family.",
+      "nonvacuity": "R = P and identity reflections give a constant commuting transfer family and an instance of the implication. The separately asserted transfer identity remains a substantive obligation for arbitrary regular families.",
+      "quantifiers": "After the witnesses are chosen, the premise ranges over every pair of complex spectral parameters and the conclusion over every complex u at that same θ.",
+      "scope_and_credit": "The paper formulates the conjecture with Yang–Baxter and boundary Yang–Baxter hypotheses. The target uses their transfer-family consequence directly, as documented by the frozen manuscript and the upstream dossier.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "42350501fb60fd6eba9d2da2e966966995a29bea94d80e569fc2de36c43359ea",
+  "repository": "lean4human/L4H-20261209-113705-F233-OpenBoundaryGateOrderingIntegrability",
+  "reviewer_operation": "site-review-twDZz_tyU4LZtaW9yeShWsAqBFg6zNioWYO5mgdOD_k",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript and target cover the inverse question in §3.1.2 for arbitrary labelled orders of the prescribed gates. Eqs. (9)–(11), (27), (42), (53) and (54) specify the transfer product, the gate set and the proportionality. Eq. (12) for the very same inhomogeneities yields Eq. (28), the paper’s integrability conclusion in §2.2.1. The two signs, both boundary gates, the full permutation quantifier, the nonzero scalar and the conditional commutation at every spectral parameter are all represented explicitly. The target states the algebraic identity under the regularity and normalization assumptions and uses the paper’s model transfer commutation as the antecedent of its final clause. The paper describes the inverse procedure and reports the evidence status in §5. The topic’s signed realization formalization follows TrureTuring #13232.",
+  "source_digest": "2908700eb04113f834ce05f0a5f99420734f4116a6dc3450fec67f021eee920f",
+  "target_id": "proposition"
+}
