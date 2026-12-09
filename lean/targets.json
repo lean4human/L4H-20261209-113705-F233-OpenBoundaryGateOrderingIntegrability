@@ -9,5 +9,35 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-113705-F233-OpenBoundaryGateOrderingIntegrability",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Consider an open spin chain of length $L\\ge 2$ with local space $V=\\mathbb C^D$. Let $P$ swap the two factors of $V\\otimes V$ and write $\\check R(u,v)=P R(u,v)$. Fix $\\kappa\\in\\mathbb C$. On bond $(i,i+1)$ use the bulk gate $U_{i,i+1}=\\check R_{i,i+1}(\\kappa,-\\kappa)$. Use $K^R_1(\\kappa)$ at site $1$ and $\\widetilde K^L_L(\\kappa)=\\operatorname{tr}_a(K^L_a(\\kappa)\\check R_{La}(\\kappa,-\\kappa))$ at site $L$. Write $M_\\pi$ for the product in any ordering $\\pi$ of these $L+1$ labelled gates, each occurring once per period. The rightmost factor acts first.\n\nFor a fixed list of site inhomogeneities $\\theta=(\\theta_1,\\ldots,\\theta_L)$, set\n$$\nt(u;\\theta)=\\operatorname{tr}_a\\!\\left[\n K_a^L(u)R_{aL}(u,\\theta_L)\\cdots R_{a1}(u,\\theta_1)\n K_a^R(u)R_{1a}(\\theta_1,-u)\\cdots R_{La}(\\theta_L,-u)\n\\right].\n$$\nShow that for every $\\pi$ there are $\\theta_i\\in\\{\\kappa,-\\kappa\\}$ for all $i$ and a scalar $c\\in\\mathbb C\\setminus\\{0\\}$ such that $M_\\pi=c\\,t(\\kappa;\\theta)$. If $[t(u;\\theta),t(v;\\theta)]=0$ for every $u,v\\in\\mathbb C$ at this same $\\theta$, show that $[M_\\pi,t(u;\\theta)]=0$ for every $u\\in\\mathbb C$. This is integrability in the sense of §2.2.1.",
+          "title": "García Fernández–Paletta–Retore’s integrability conjecture for every open-boundary gate ordering",
+          "value": "The conjecture characterizes the once-per-bond gate orderings that can be realized by a two-inhomogeneity double-row transfer matrix. A realization makes the commuting transfer family available for each ordering, including the two endpoint gates."
+        },
+        "zh": {
+          "statement": "考虑长度 $L\\ge 2$、局部空间为 $V=\\mathbb C^D$ 的开边界自旋链。设 $P$ 交换 $V\\otimes V$ 的两个因子，记 $\\check R(u,v)=P R(u,v)$。固定 $\\kappa\\in\\mathbb C$。在键 $(i,i+1)$ 上取体门 $U_{i,i+1}=\\check R_{i,i+1}(\\kappa,-\\kappa)$。在第 $1$ 站点取边界门 $K^R_1(\\kappa)$，在第 $L$ 站点取 $\\widetilde K^L_L(\\kappa)=\\operatorname{tr}_a(K^L_a(\\kappa)\\check R_{La}(\\kappa,-\\kappa))$。每周期将这 $L+1$ 个有标号的门各施加一次。记任意排列 $\\pi$ 对应的乘积为 $M_\\pi$，最右因子最先作用。\n\n给定各站点的非均匀参数 $\\theta=(\\theta_1,\\ldots,\\theta_L)$，定义\n$$\nt(u;\\theta)=\\operatorname{tr}_a\\!\\left[\n K_a^L(u)R_{aL}(u,\\theta_L)\\cdots R_{a1}(u,\\theta_1)\n K_a^R(u)R_{1a}(\\theta_1,-u)\\cdots R_{La}(\\theta_L,-u)\n\\right].\n$$\n证明对每个 $\\pi$，存在满足 $\\theta_i\\in\\{\\kappa,-\\kappa\\}$ 的参数列和非零复数 $c$，使 $M_\\pi=c\\,t(\\kappa;\\theta)$。若针对这一组 $\\theta$，任意 $u,v\\in\\mathbb C$ 均满足 $[t(u;\\theta),t(v;\\theta)]=0$，则证明任意 $u\\in\\mathbb C$ 均满足 $[M_\\pi,t(u;\\theta)]=0$，即满足原文 §2.2.1 的可积性定义。",
+          "title": "García Fernández–Paletta–Retore 的开边界量子线路任意门序可积性猜想",
+          "value": "猜想刻画每条键上的体门恰施加一次时，任意门序能否由仅含两类非均匀参数的双行转移矩阵实现。实现后即可为包含两个边界门的每种门序构造相应的交换转移矩阵族。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Miguel García Fernández",
+          "Chiara Paletta",
+          "Ana L. Retore"
+        ],
+        "locator": "arXiv:2607.02093v1, §3.1.2, opening paragraph, printed and PDF p. 15. Restatements in §5, p. 44, and Appendix C, p. 50. Eqs. (9)–(12), (27)–(28) and (54) fix the transfer matrix, the model property, the gates and the normalization.",
+        "path": "README.md",
+        "prior_credit": "García Fernández, Paletta and Retore derive the signed transfer-matrix circuit formulas in Theorems 1 and 2 and give an inverse procedure in §3.1.2. TrureTuring’s OpenIntegrableCircuitIntegrability.result proves the universal realization and its commutation consequence using the model property of Eq. (12).",
+        "revision": "87269334f1f90c3a90bac58f2e4f13d5ca5c6db4",
+        "sha256": "2908700eb04113f834ce05f0a5f99420734f4116a6dc3450fec67f021eee920f"
+      },
+      "state": "preparing",
+      "target_digest": "a9623356468d601245acb7cae1e505ff2cf80976a7e273ef02aeac48e5e55a2a"
+    }
+  }
 }
