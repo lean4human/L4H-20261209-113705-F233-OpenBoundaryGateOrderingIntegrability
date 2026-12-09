@@ -24,6 +24,30 @@
           "value": "猜想刻画每条键上的体门恰施加一次时，任意门序能否由仅含两类非均匀参数的双行转移矩阵实现。实现后即可为包含两个边界门的每种门序构造相应的交换转移矩阵族。"
         }
       },
+      "review": {
+        "boundary_cases": "The minimum included length is two sites. D = 0 consistently extends the formulation to zero endomorphism spaces. At κ = 0 the signed choices coincide, and both signs at the last site are permitted.",
+        "correspondence": {
+          "conclusion": "Every gate permutation has a signed transfer realization with a nonzero complex scalar. The evolution then commutes with the transfer family whenever that family commutes at the chosen θ.",
+          "correspondence": "N + 1 is the physical length. Equiv.Perm on N + 2 labels assigns one occurrence to each nearest-neighbor gate and each boundary gate. The explicit auxiliary trace and opposite monodromy orders agree with the source equations.",
+          "definitions": "The local embeddings are on ordered coordinate tensor bases. The gate definitions use Eq. (27) and the auxiliary partial trace of Eqs. (9)–(11). The product is taken in operator order.",
+          "hypotheses": "The target requires diagonal regularity and nonzero g at both signs of κ. Eq. (12) is the model assumption for the final conditional clause at the same θ.",
+          "reviewer": "site-review-twDZz_tyU4LZtaW9yeShWsAqBFg6zNioWYO5mgdOD_k",
+          "scope": "The target formalizes the open-chain two-inhomogeneity question for L ≥ 2. The paper’s regular Yang–Baxter models supply Eq. (12). Minimum depth and the periodic-chain analogue are independent questions.",
+          "source_statement": "The open-boundary conjecture is stated in the opening paragraph of §3.1.2, p. 15, and restated in §5, p. 44, and Appendix C, p. 50, of arXiv:2607.02093v1."
+        },
+        "dependencies": "The frozen target imports only Mathlib. The paper supplies the model transfer property as Eq. (12), which the frozen proposition takes as an antecedent. Any proof submission using a TrureTuring theorem is checked by topic-repository CI.",
+        "domains": "Finite tensor powers of the local complex space with L ≥ 2, complex spectral parameters and scalar normalizations, and finite permutations of the gate labels.",
+        "evidence": {
+          "audit_sha256": "24acbc32314b6db0abfa9001578eb053f61e8a823301ed27c9abac41ad81f8b0",
+          "owner_pull_request": 1,
+          "proposal_sha256": "42350501fb60fd6eba9d2da2e966966995a29bea94d80e569fc2de36c43359ea"
+        },
+        "nonvacuity": "For positive D, R = P, g = 1 and identity reflections provide explicit regular families with a nonzero constant transfer family. The target also quantifies over nontrivial gate matrices and all their orderings.",
+        "preparer": "site-publication-87269334f1f90c3a90bac58f2e4f13d5ca5c6db4",
+        "reviewer": "site-review-twDZz_tyU4LZtaW9yeShWsAqBFg6zNioWYO5mgdOD_k",
+        "source_sha256": "2908700eb04113f834ce05f0a5f99420734f4116a6dc3450fec67f021eee920f",
+        "target_digest": "a9623356468d601245acb7cae1e505ff2cf80976a7e273ef02aeac48e5e55a2a"
+      },
       "source": {
         "authors": [
           "Miguel García Fernández",
@@ -36,7 +60,7 @@
         "revision": "87269334f1f90c3a90bac58f2e4f13d5ca5c6db4",
         "sha256": "2908700eb04113f834ce05f0a5f99420734f4116a6dc3450fec67f021eee920f"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a9623356468d601245acb7cae1e505ff2cf80976a7e273ef02aeac48e5e55a2a"
     }
   }
